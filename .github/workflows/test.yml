@@ -1,6 +1,9 @@
 name: "test"
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -20,32 +23,32 @@ jobs:
       DOCKER_POSTGRES_VERSION: ${{ matrix.postgresVersion }}
 
     steps:
-    - uses: actions/checkout@master
-    - uses: leafo/gh-actions-lua@master
-      with:
-        luaVersion: ${{ matrix.luaVersion }}
+      - uses: actions/checkout@master
+      - uses: leafo/gh-actions-lua@master
+        with:
+          luaVersion: ${{ matrix.luaVersion }}
 
-    - uses: leafo/gh-actions-luarocks@master
+      - uses: leafo/gh-actions-luarocks@master
 
-    - name: dependencies
-      run: |
-        luarocks install busted
-        luarocks install luasocket
-        luarocks install luasec
-        luarocks install moonscript
-        luarocks install https://raw.githubusercontent.com/leafo/lua-cjson/master/lua-cjson-dev-1.rockspec
-        luarocks install luaossl
-        luarocks install cqueues
-        luarocks install luaposix
-        [[ "${{ matrix.luaVersion }}" =~ ^5\.[12]$ ]] && luarocks install luabitop || true
+      - name: dependencies
+        run: |
+          luarocks install busted
+          luarocks install luasocket
+          luarocks install luasec
+          luarocks install moonscript
+          luarocks install https://raw.githubusercontent.com/leafo/lua-cjson/master/lua-cjson-dev-1.rockspec
+          luarocks install luaossl
+          luarocks install cqueues
+          luarocks install luaposix
+          [[ "${{ matrix.luaVersion }}" =~ ^5\.[12]$ ]] && luarocks install luabitop || true
 
-    - name: build
-      run: |
-        luarocks make
+      - name: build
+        run: |
+          luarocks make
 
-    - name: test
-      run: |
-        busted -o TAP
+      - name: test
+        run: |
+          busted -o TAP
 
   test_resty:
     runs-on: ubuntu-latest
@@ -63,28 +66,27 @@ jobs:
       DOCKER_POSTGRES_VERSION: ${{ matrix.postgresVersion }}
 
     steps:
-    - uses: actions/checkout@master
+      - uses: actions/checkout@master
 
-    - uses: leafo/gh-actions-openresty@main
-      with:
-        openrestyVersion: "1.19.9.1"
+      - uses: leafo/gh-actions-openresty@main
+        with:
+          openrestyVersion: "1.19.9.1"
 
-    - uses: leafo/gh-actions-luarocks@master
-      with:
-        withLuaPath: "/usr/local/openresty/luajit/"
+      - uses: leafo/gh-actions-luarocks@master
+        with:
+          withLuaPath: "/usr/local/openresty/luajit/"
 
-    - name: dependencies
-      run: |
-        luarocks install busted
-        luarocks install moonscript
-        luarocks install https://raw.githubusercontent.com/leafo/lua-cjson/master/lua-cjson-dev-1.rockspec
-        luarocks install lua-resty-openssl
+      - name: dependencies
+        run: |
+          luarocks install busted
+          luarocks install moonscript
+          luarocks install https://raw.githubusercontent.com/leafo/lua-cjson/master/lua-cjson-dev-1.rockspec
+          luarocks install lua-resty-openssl
 
-    - name: build
-      run: |
-        luarocks make
+      - name: build
+        run: |
+          luarocks make
 
-    - name: test
-      run: |
-        resty spec/resty_busted.lua
-
+      - name: test
+        run: |
+          resty spec/resty_busted.lua
